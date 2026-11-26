@@ -36,6 +36,21 @@ vim.schedule(function()
   vim.o.clipboard = 'unnamedplus'
 end)
 
+if vim.env.SSH_TTY then
+  vim.g.clipboard = {
+    name = "OSC 52",
+    copy = {
+      ["+"] = require("vim.ui.clipboard.osc52").copy("+"),
+      ["*"] = require("vim.ui.clipboard.osc52").copy("*"),
+    },
+    -- Pasting via OSC 52 needs terminal support and often prompts, so paste from the local terminal (Cmd+V) or use Neovim's own registers instead:
+    paste = {
+      ["+"] = function() return vim.split(vim.fn.getreg('"'), "\n") end,
+      ["*"] = function() return vim.split(vim.fn.getreg('"'), "\n") end,
+    },
+  }
+end
+
 -- Enable break indent
 vim.o.breakindent = true
 
